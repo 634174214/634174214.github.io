@@ -144,11 +144,11 @@
                         <div class="left">
                                                         <span class="readnum">
                                 <i class="icon fa fa-eye"></i>
-                                <em>6129</em>次阅读
+                                <em>6205</em>次阅读
                             </span>
                             <span class="goodnum">
                                 <i class="icon fa fa-thumbs-o-up"></i>
-                                <em>189</em>人点赞
+                                <em>197</em>人点赞
                             </span>
                             <span class="author">
                                 <i class="icon fa fa-pencil-square-o"></i>
@@ -187,13 +187,32 @@ $path = app()-&gt;getRootPath();</code></pre><h3>判断网页有没有内容提�
             <span class="hljs-keyword">return</span> view();
         }
     }
-}</code></pre><p>接收网页post传递过来的全部值</p><pre type="Html"><code><span class="hljs-variable">$data</span> = input(<span class="hljs-string">'post.'</span>); // 等价 request()-&gt;post();</code></pre><p>接收网页get传递过来的全部值</p><pre type="Html"><code><span class="hljs-variable">$data</span> = input(<span class="hljs-string">'get.'</span>);</code></pre><pre type="Html"><code><span class="hljs-selector-tag">input</span>(<span class="hljs-string">''</span>)        <span class="hljs-comment">// 取合并后的所有参数（GET+POST等），POST 优先 </span>
+}</code></pre><p>接收网页post传递过来的全部值</p><pre type="Html"><code><span class="hljs-variable">$data</span> = input(<span class="hljs-string">'post.'</span>); // 等价 request()-&gt;post();</code></pre><p>接收网页get传递过来的全部值</p><pre type="Html"><code><span class="hljs-variable">$data</span> = input(<span class="hljs-string">'get.'</span>); //等价 request()-&gt;get()</code></pre><pre type="Html"><code><span class="hljs-selector-tag">input</span>(<span class="hljs-string">''</span>)        <span class="hljs-comment">// 取合并后的所有参数（GET+POST等），POST 优先 </span>
 <span class="hljs-selector-tag">input</span>(<span class="hljs-string">'get.'</span>)    <span class="hljs-comment">// 只取 GET</span>
 <span class="hljs-selector-tag">input</span>(<span class="hljs-string">'post.'</span>)   <span class="hljs-comment">// 只取 POST</span>
 <span class="hljs-selector-tag">input</span>(<span class="hljs-string">'get.id'</span>)  <span class="hljs-comment">// 只取 GET 里的 id</span>
 <span class="hljs-selector-tag">input</span>(<span class="hljs-string">'id'</span>)      <span class="hljs-comment">// 等价于 input('param.id')，走合并逻辑，从传递过来的post和get的合并值中找id字段</span></code></pre><pre type="Html"><code><span class="hljs-built_in">input</span>(<span class="hljs-string">'param.name'</span>); // 获取单个参数 等价于 <span class="hljs-built_in">input</span>(<span class="hljs-string">'name'</span>); 
 <span class="hljs-built_in">input</span>(<span class="hljs-string">'param.'</span>); // 获取全部get/POST等所有传递方法的参数 <span class="hljs-built_in">input</span>(<span class="hljs-string">''</span>);
-<span class="hljs-built_in">input</span>(<span class="hljs-string">'post.cover'</span>); // 从post参数中获取 cover字段</code></pre><h3>session（助手函数）</h3><p>设置session</p><pre type="Html"><code> session(<span class="hljs-string">'adminSessionData'</span>, <span class="hljs-variable">$adminData</span>);</code></pre><p>退出登录 清空即可</p><pre type="Html"><code><span class="hljs-selector-tag">session</span>(<span class="hljs-string">'adminSessionData'</span>, null);
+<span class="hljs-built_in">input</span>(<span class="hljs-string">'post.cover'</span>); // 从post参数中获取 cover字段</code></pre><h3>路由模式的参数</h3><div><pre type="Html"><code><span class="hljs-attribute">http</span>://localhost/tp<span class="hljs-number">6</span>-eshop/code/qingadmin/category/ajaxGetCateByP/parent_id/<span class="hljs-number">11</span></code></pre></div><p>比如有上面这么一个地址，这是一个<strong>PATHINFO模式</strong>的路由，参数<code >parent_id/11</code>是作为<strong>路由参数</strong>传递的，而不是作为GET或POST参数。</p><p>如果要获取&nbsp;parent_id = 11 这个值。在控制器中：</p><pre type="Html"><code><span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">ajaxGetCateByP</span>(<span class="hljs-params"></span>)
+    </span>{
+        $data = input(<span class="hljs-string">'param.'</span>);
+        $data = request()-&gt;route();
+        $data = request()-&gt;param();
+        <span class="hljs-comment">/** 上面两句效果等价
+         * ^ array:1 [
+            "parent_id" =&gt; "11"
+            ]
+         */</span>
+        halt($data);
+        
+        $parentId = input(<span class="hljs-string">'param.parent_id'</span>);
+        $parentId = request()-&gt;route(<span class="hljs-string">'parent_id'</span>);
+　　  $parentId = request()-&gt;param(<span class="hljs-string">'parent_id'</span>);
+        <span class="hljs-comment">/** 上面3句效果等价
+         * "11"
+         */</span>
+        halt($parentId);
+    }</code></pre><p>input('param.') 能获取到：param 是ThinkPHP的合并参数，会合并 GET、POST、ROUTE（路由参数）等所有来源所以它能拿到路由中解析出来的 parent_id。</p><blockquote><span >input('param.') 能获取到：param 是ThinkPHP的合并参数，会合并 GET、POST、ROUTE（路由参数）等所有来源所以它能拿到路由中解析出来的 parent_id。比如：</span><span >http://localhost/tp6-eshop/code/qingadmin/category/ajaxGetCateByP?parent_id=11 这样</span><span >input('get.parent_id') 就能获取到了。</span></blockquote><p>所以要谨记，如果是PATHINFO路由形式的参数，一定要特别注意获取方式。方便起见，可以直接使用param，获取全部的。</p><h3>session（助手函数）</h3><p>设置session</p><pre type="Html"><code> session(<span class="hljs-string">'adminSessionData'</span>, <span class="hljs-variable">$adminData</span>);</code></pre><p>退出登录 清空即可</p><pre type="Html"><code><span class="hljs-selector-tag">session</span>(<span class="hljs-string">'adminSessionData'</span>, null);
 <span class="hljs-selector-tag">session</span>(<span class="hljs-string">'adminSessionData'</span>, <span class="hljs-string">''</span>); 无法清空登录状态！
 \<span class="hljs-selector-tag">think</span>\<span class="hljs-selector-tag">facade</span>\<span class="hljs-selector-tag">Session</span><span class="hljs-selector-pseudo">::delete('adminSessionData')</span>;
 <span class="hljs-selector-tag">Session</span><span class="hljs-selector-pseudo">::clear()</span></code></pre><blockquote>退出登录清空session之后，验证需要配合中间件，本页搜索中间件，查看对应的验证方法。</blockquote><p>获取session</p><pre type="Html"><code><span class="hljs-variable">$res</span> = session(<span class="hljs-string">'adminSessionData'</span>);</code></pre><h3>重定向redirect</h3><pre type="Html"><code><span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">logout</span>(<span class="hljs-params"></span>)
@@ -357,7 +376,7 @@ $id = Db::name(<span class="hljs-string">'search'</span>)-&gt;where(<span class=
  <span class="hljs-keyword">if</span>($id) {
       <span class="hljs-keyword">return</span> appCommonAlert(<span class="hljs-string">'不要重复添加'</span>, <span class="hljs-string">'index'</span>, <span class="hljs-number">5</span>, <span class="hljs-number">3</span>);
 }
-数据表中如果查询到了id，代表关键词重复了，就不能重复输入</code></pre><h3>find和select区别</h3><table border="0" width="100%" cellpadding="0" cellspacing="0"><tbody><tr><th></th><th>find()</th><th>select()</th></tr><tr><td>返回结果</td><td><strong>单条</strong>记录</td><td>二维数组（集合）</td></tr><tr><td>返回类型</td><td>一维数组（或<code>null</code></td><td>二维数组（集合）</td></tr><tr><td>底层 SQL</td><td>自动加<code>LIMIT 1</code></td><td>不加<code>LIMIT</code></td></tr><tr><td>没查到</td><td>null</td><td>空数组<code>[]</code>（TP6 是<code>Collection</code>，可当空数组用）</td></tr><tr><td>典型场景</td><td>按主键查一条</td><td>按外键/条件查列表</td></tr></tbody></table><p>比如这么一个表</p><table border="0" width="100%" cellpadding="0" cellspacing="0"><tbody><tr><th>id</th><th>standard_id</th><th>value</th></tr><tr><td>1</td><td>4</td><td>11</td></tr><tr><td>2</td><td>4</td><td>12</td></tr><tr><td>3</td><td>3</td><td>13</td></tr><tr><td>4</td><td>4</td><td>14</td></tr></tbody></table><pre type="Html"><code><span class="hljs-comment">// 一对多，必须用 select 拿全部</span>
+数据表中如果查询到了id，代表关键词重复了，就不能重复输入</code></pre><h3>count数量</h3><p>获取某个字段所有行数</p><pre type="Html"><code>Db::name(<span class="hljs-symbol">'xx</span>')-&gt;<span class="hljs-keyword">where</span>(<span class="hljs-symbol">'id</span>', <span class="hljs-string">'&gt;'</span>, <span class="hljs-number">5</span>)-&gt;count();</code></pre><h3>find和select区别</h3><table border="0" width="100%" cellpadding="0" cellspacing="0"><tbody><tr><th></th><th>find()</th><th>select()</th></tr><tr><td>返回结果</td><td><strong>单条</strong>记录</td><td>二维数组（集合）</td></tr><tr><td>返回类型</td><td>一维数组（或<code>null</code></td><td>二维数组（集合）</td></tr><tr><td>底层 SQL</td><td>自动加<code>LIMIT 1</code></td><td>不加<code>LIMIT</code></td></tr><tr><td>没查到</td><td>null</td><td>空数组<code>[]</code>（TP6 是<code>Collection</code>，可当空数组用）</td></tr><tr><td>典型场景</td><td>按主键查一条</td><td>按外键/条件查列表</td></tr></tbody></table><p>比如这么一个表</p><table border="0" width="100%" cellpadding="0" cellspacing="0"><tbody><tr><th>id</th><th>standard_id</th><th>value</th></tr><tr><td>1</td><td>4</td><td>11</td></tr><tr><td>2</td><td>4</td><td>12</td></tr><tr><td>3</td><td>3</td><td>13</td></tr><tr><td>4</td><td>4</td><td>14</td></tr></tbody></table><pre type="Html"><code><span class="hljs-comment">// 一对多，必须用 select 拿全部</span>
 $attrData = Db::name(<span class="hljs-string">'standard_value'</span>)
                         -&gt;where(<span class="hljs-string">'standard_id'</span>, <span class="hljs-number">4</span>)
                         -&gt;select(); </code></pre><p>这里&nbsp;一对多，必须用 select 拿全部，如果用find就只能拿到一条。</p><h3>关于field</h3><p><a href="https://www.kancloud.cn/manual/thinkphp6_0/1037542" target="_blank">https://www.kancloud.cn/manual/thinkphp6_0/1037542</a></p><p>在查询操作中<code>field</code>方法是使用最频繁的。</p><pre><code>Db::table('user')-&gt;field('id,title,content')-&gt;select();</code></pre><p>里使用field方法指定了查询的结果集中包含id,title,content三个字段的值。执行的SQL相当于：</p><pre><code>SELECTid,title,contentFROMuser</code></pre><p>可以给某个字段设置别名，例如：</p><pre><code>Db::table('user')-&gt;field('id,nickname as name')-&gt;select();
@@ -400,7 +419,17 @@ SELECT * <span class="hljs-keyword">FROM</span> think_user WHERE `name`=<span cl
 ];
 <span class="hljs-comment">// 此时 $where = [ ['title', 'like', '%xxxx%'] ]</span>
 Db::table(<span class="hljs-string">'xx'</span>)-&gt;where($where)-&gt;select();
-SELECT * <span class="hljs-keyword">FROM</span> xx WHERE title LIKE <span class="hljs-string">'%xxxx%'</span></code></pre><p><b>字符串预处理</b></p><pre type="Html"><code>Db::table(<span class="hljs-string">'think_user'</span>)
+SELECT * <span class="hljs-keyword">FROM</span> xx WHERE title LIKE <span class="hljs-string">'%xxxx%'</span></code></pre><pre type="Html"><code> $whereGoodsID[]=[<span class="hljs-string">'goods_id'</span>,<span class="hljs-string">'='</span>,$goods_id];
+ Db::name(<span class="hljs-string">'goods'</span>)-&gt;where($whereGoodsID)-&gt;update([....]);
+ <span class="hljs-comment">// 注意 这里不能改成</span>
+ × $whereGoodsID = [<span class="hljs-string">'goods_id'</span>,<span class="hljs-string">'='</span>,$goods_id];</code></pre><p>你原代码中的<code>$whereGoodsID[] = ['goods_id','=',$goods_id];</code>是索引数组追加，结果是一个<strong>二维数组</strong>；而改成<code>$whereGoodsID = ['goods_id','=',$goods_id];</code>后，变成了一个<strong>一维索引数组</strong>。ThinkPHP 的<code>where</code>方法对这两种结构的解析方式完全不同，</p><ul><li><p><strong>你原本的写法（二维数组）</strong>：<code>[ ['goods_id', '=', $goods_id] ]</code>这是 ThinkPHP 官方推荐的<strong>索引数组</strong>条件写法，用于明确指定字段、表达式和值。它会被正确解析为<code>WHERE goods_id = $goods_id</code>。<a href="https://doc.thinkphp.cn/@v8_0/where.html" target="_blank"></a><a href="https://www.kancloud.cn/manual/thinkphp5_1/354006" target="_blank"></a></p></li><li><p><strong>你修改后的写法（一维数组）</strong>：<code>['goods_id', '=', $goods_id]</code>这是一个一维数组，<code>where</code>方法通常会把它当作<strong>关联数组</strong>或尝试进行其他解析。在很多版本（尤其是较新版本）中，这种结构无法被识别为有效的字段条件，可能会导致 SQL 生成错误或条件失效。例如在 ThinkPHP 8 中，带运算符的条件<strong>必须</strong>使用二维数组格式<code>[['field', 'op', 'val']]</code>。</p></li></ul><pre type="Html"><code><span class="hljs-comment">// 方式一：保持二维数组（推荐，兼容性好） 写法等同于 $whereGoodsID[] = [...]</span>
+$whereGoodsID = [ [<span class="hljs-string">'goods_id'</span>, <span class="hljs-string">'='</span>, $goods_id] ];
+
+<span class="hljs-comment">// 方式二：使用关联数组（仅适用于等值条件）</span>
+$whereGoodsID = [<span class="hljs-string">'goods_id'</span> =&gt; $goods_id];
+
+<span class="hljs-comment">// 方式三：直接链式调用（最清晰）</span>
+Db::name(<span class="hljs-string">'goods'</span>)-&gt;where(<span class="hljs-string">'goods_id'</span>, <span class="hljs-string">'='</span>, $goods_id)-&gt;update($goodsData);</code></pre><blockquote>结论：where里面最通用的就是传入一个 二维数组！</blockquote><p><b>字符串预处理</b></p><pre type="Html"><code>Db::table(<span class="hljs-string">'think_user'</span>)
     -&gt;whereRaw(
         <span class="hljs-string">"id=:id and username=:name"</span>, 
         [<span class="hljs-string">'id'</span> =&gt; <span class="hljs-number">1</span> , <span class="hljs-string">'name'</span> =&gt; <span class="hljs-string">'thinkphp'</span>]
@@ -469,7 +498,7 @@ $scoreGoodsData = Db::name(<span class="hljs-string">'score_record'</span>)
                            -&gt;join(<span class="hljs-string">'score_goods b'</span>, <span class="hljs-string">"a.goods_id = b.id"</span>)
                            -&gt;field(<span class="hljs-string">'a.*, b.title, b.thumb'</span>)
                            -&gt;where(<span class="hljs-string">'a.id'</span>, $id)
-                           -&gt;find();</code></pre><p>这种情况的时候需要单独加where。</p><p>3个表互相链接</p><pre type="Html"><code>$commentData = Db::name(<span class="hljs-string">'comment'</span>)
+                           -&gt;find();</code></pre><p>这种情况的时候需要单独加where。</p><blockquote>-&gt;field('a.*, b.title, b.thumb')，这里如果a表的id和b表的id会冲突，如果非要显示b表的id，可以使用as ：-&gt;field('a.*, b.title, b.thumb, b.id as b_id')，这样最终输出的结果中就有了b_id</blockquote><p>3个表互相链接</p><pre type="Html"><code>$commentData = Db::name(<span class="hljs-string">'comment'</span>)
                            -&gt;alias(<span class="hljs-string">'a'</span>)
                            -&gt;join(<span class="hljs-string">'goods b'</span>, <span class="hljs-string">'a.goods_id = b.goods_id'</span>)
                            -&gt;join(<span class="hljs-string">'user c'</span>, <span class="hljs-string">'a.user_id = c.id'</span>)
@@ -511,7 +540,20 @@ $res = Db::name(<span class="hljs-string">'standard_value'</span>)-&gt;insertAll
   ]
 ]</code></pre><p>Db::name('standard_value')-&gt;insertAll($standardValueRows); 构建好数据之后，可以用InsertAll一次性插入多行。</p><h3>删</h3><p>当id设置为表的主键的时候，可以用下面的方法删除：</p><pre type="Html"><code>$res = Db::name($dbname)-&gt;delete($id);</code></pre><p>上面这个删除有可能会报错。<span >&nbsp;Db::name($dbname)-&gt;delete($id) 这种写法依赖 ThinkPHP 自动将传入的值解析为主键条件。如果目标表 $dbname 对应的数据表没有设置主键，或者主键名不是默认的 id，框架就无法执行。会抛出错误：</span>报错了
 没有条件不会执行删除操作。</p><p>建议改为：</p><pre type="Html"><code>$res = Db::table($dbname)-&gt;where(<span class="hljs-string">'id'</span>, $id)-&gt;delete();</code></pre><h3>whereIn删除</h3><p><a href="https://www.kancloud.cn/manual/thinkphp6_0/1037566" target="_blank">https://www.kancloud.cn/manual/thinkphp6_0/1037566</a></p><p>这是一个快捷方法，比如 我要删除：</p><pre type="Html"><code>$childStr = ‘<span class="hljs-number">1</span>，<span class="hljs-number">2</span>，<span class="hljs-number">3</span>，<span class="hljs-number">4</span>，<span class="hljs-number">5</span>，<span class="hljs-number">6</span>’;
-Db::name(<span class="hljs-string">'category'</span>)-&gt;whereIn(<span class="hljs-string">'id'</span>, $childStr)-&gt;delete();</code></pre><p>字段IN查询</p><h2>模板</h2><p>新版框架默认只能支持PHP原生模板，如果需要使用<code>thinkTemplate</code>模板引擎，需要安装<code>think-view</code>扩展（该扩展会自动安装<code>think-template</code>依赖库）。</p><p><a href="https://www.kancloud.cn/manual/thinkphp6_0/1037613" target="_blank">https://www.kancloud.cn/manual/thinkphp6_0/1037613</a></p><pre type="Html"><code>composer <span class="hljs-built_in">require</span> topthink/think-view</code></pre><p>模板使用方法：<a href="https://www.kancloud.cn/manual/think-template/1286403" target="_blank">https://www.kancloud.cn/manual/think-template/1286403</a></p><p>模板所有标签：<a href="https://www.kancloud.cn/manual/think-template/1286416" target="_blank">https://www.kancloud.cn/manual/think-template/1286416</a></p><h3>基本循环和判断<b></b></h3><p>首先在控制器中，传入数据</p><pre type="Html"><code><span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">index</span>(<span class="hljs-params"></span>)
+Db::name(<span class="hljs-string">'category'</span>)-&gt;whereIn(<span class="hljs-string">'id'</span>, $childStr)-&gt;delete();</code></pre><p>字段IN查询</p><h3>事务</h3><p><a href="https://www.kancloud.cn/manual/thinkphp6_0/1037573" target="_blank">https://www.kancloud.cn/manual/thinkphp6_0/1037573</a></p><blockquote>使用事务处理的话，需要数据库引擎支持事务处理。比如 MySQL 的 MyISAM 不支持事务处理，需要使用 InnoDB 引擎。</blockquote><p>最简单的方式是使用<code>transaction</code>方法操作数据库事务，当闭包中的代码发生异常会自动回滚，例如：</p><pre type="Html"><code><span class="hljs-selector-tag">Db</span><span class="hljs-selector-pseudo">::transaction(function</span> () {
+    <span class="hljs-attribute">Db</span>::<span class="hljs-built_in">table</span>(<span class="hljs-string">'think_user'</span>)<span class="hljs-built_in">-</span>&gt;<span class="hljs-built_in">find</span>(<span class="hljs-number">1</span>);
+    <span class="hljs-attribute">Db</span>::<span class="hljs-built_in">table</span>(<span class="hljs-string">'think_user'</span>)<span class="hljs-built_in">-</span>&gt;<span class="hljs-built_in">delete</span>(<span class="hljs-number">1</span>);
+});</code></pre><p>也可以手动控制事务，例如：</p><pre type="Html"><code><span class="hljs-comment">// 启动事务</span>
+Db::startTrans();
+<span class="hljs-keyword">try</span> {
+    Db::table(<span class="hljs-string">'think_user'</span>)-&gt;find(<span class="hljs-number">1</span>);
+    Db::table(<span class="hljs-string">'think_user'</span>)-&gt;delete(<span class="hljs-number">1</span>);
+    <span class="hljs-comment">// 提交事务</span>
+    Db::commit();
+} <span class="hljs-keyword">catch</span> (\<span class="hljs-built_in">Exception</span> $e) {
+    <span class="hljs-comment">// 回滚事务</span>
+    Db::rollback();
+}</code></pre><p>111</p><h2>模板</h2><p>新版框架默认只能支持PHP原生模板，如果需要使用<code>thinkTemplate</code>模板引擎，需要安装<code>think-view</code>扩展（该扩展会自动安装<code>think-template</code>依赖库）。</p><p><a href="https://www.kancloud.cn/manual/thinkphp6_0/1037613" target="_blank">https://www.kancloud.cn/manual/thinkphp6_0/1037613</a></p><pre type="Html"><code>composer <span class="hljs-built_in">require</span> topthink/think-view</code></pre><p>模板使用方法：<a href="https://www.kancloud.cn/manual/think-template/1286403" target="_blank">https://www.kancloud.cn/manual/think-template/1286403</a></p><p>模板所有标签：<a href="https://www.kancloud.cn/manual/think-template/1286416" target="_blank">https://www.kancloud.cn/manual/think-template/1286416</a></p><h3>基本循环和判断<b></b></h3><p>首先在控制器中，传入数据</p><pre type="Html"><code><span class="hljs-keyword">public</span> <span class="hljs-function"><span class="hljs-keyword">function</span> <span class="hljs-title">index</span>(<span class="hljs-params"></span>)
     </span>{
         $configData1 = DB::name(<span class="hljs-string">'xxx'</span>)-&gt;where(<span class="hljs-string">'xxx'</span>, <span class="hljs-number">1</span>)-&gt;select();
         <span class="hljs-keyword">return</span> view(<span class="hljs-string">''</span>, [
@@ -742,7 +784,19 @@ $page = $list-&gt;render();
 $list = Db::name(<span class="hljs-string">'user'</span>)-&gt;where(<span class="hljs-string">'status'</span>,<span class="hljs-number">1</span>)-&gt;order(<span class="hljs-string">'id'</span>, <span class="hljs-string">'desc'</span>)-&gt;paginate(<span class="hljs-number">10</span>, <span class="hljs-literal">true</span>);
 
 <span class="hljs-comment">// 渲染模板输出</span>
-<span class="hljs-keyword">return</span> view(<span class="hljs-string">'index'</span>, [<span class="hljs-string">'list'</span> =&gt; $list]);</code></pre><p>由于简洁分页模式不需要查询总数据数，因此可以提高查询性能。</p>
+<span class="hljs-keyword">return</span> view(<span class="hljs-string">'index'</span>, [<span class="hljs-string">'list'</span> =&gt; $list]);</code></pre><p>由于简洁分页模式不需要查询总数据数，因此可以提高查询性能。</p><h3>分页参数</h3><table border="0" width="100%" cellpadding="0" cellspacing="0"><thead><tr><th>参数</th><th>描述</th></tr></thead><tbody><tr><td>list_rows</td><td>每页数量</td></tr><tr><td>page</td><td>当前页</td></tr><tr><td>path</td><td>url路径</td></tr><tr><td>query</td><td>url额外参数</td></tr><tr><td>fragment</td><td>url锚点</td></tr><tr><td>var_page</td><td>分页变量</td></tr></tbody></table><p>比如一个查询，是一个搜索的分页，还带着商品状态等等，需要构建出来的每个分页都要带有查询参数，html如下：</p><pre type="Html"><code><span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"/tp6-eshop/code/qingadmin/goods/goodslist.html?goods_cate_id=&amp;goods_status=1&amp;goods_name=&amp;page=2"</span>&gt;</span> 2 <span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span></code></pre><pre type="Html"><code>$goodsData=Db::name(<span class="hljs-string">'goods'</span>)-&gt;...
+	-&gt;paginate([
+		<span class="hljs-string">'list_rows'</span>=&gt; 每页的数据数量,
+	        <span class="hljs-string">'query' </span>=&gt; request()-&gt;param() 
+	]);</code></pre><p>如果需要在分页的时候传入查询条件，可以使用<code>query</code>参数拼接额外的查询参数</p><p>list_rows就是每页数据数量，query就指向要携带的哪些查询参数，传入的是一个数组。request()-&gt;param()意思就是query传入页面中所有的参数。</p><p>比如我访问的网页地址是：<span >/tp6-eshop/code/qingadmin/goods/goodslist.html?goods_cate_id=&amp;goods_status=-1&amp;goods_name=，那么这时候使用&nbsp;</span>request()-&gt;param()获取到的就是：</p><pre type="Html"><code> <span class="hljs-keyword">array</span>:<span class="hljs-number">3</span> [▼
+  <span class="hljs-string">"goods_cate_id"</span> =&gt; <span class="hljs-string">""</span>
+  <span class="hljs-string">"goods_status"</span> =&gt; <span class="hljs-string">"-1"</span>
+  <span class="hljs-string">"goods_name"</span> =&gt; <span class="hljs-string">""</span>
+]</code></pre><p>所以'query'=&gt; request()-&gt;param() 就将这几个参数也传入到分页xx.html?page=2&amp;...后面了渲染出来的HTML就是：</p><pre type="Html"><code><span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"/tp6-eshop/code/qingadmin/goods/goodslist.html?goods_cate_id=&amp;goods_status=1&amp;goods_name=&amp;page=2"</span>&gt;</span></code></pre><p>自定义额外参数，传入数组即可：</p><pre type="Html"><code>$goodsData=Db::name(<span class="hljs-string">'goods'</span>)-&gt;...
+	-&gt;paginate([
+		<span class="hljs-string">'list_rows'</span>=&gt; $page,
+		<span class="hljs-string">'query'</span>=&gt; [<span class="hljs-string">'custom_id'</span> =&gt; <span class="hljs-number">11</span>, <span class="hljs-string">'real'</span> =&gt; <span class="hljs-number">12</span>] <span class="hljs-comment">// 自定义要携带的参数</span>
+         ]);</code></pre><p>渲染出来的就是：</p><pre type="Html"><code><span class="hljs-tag">&lt;<span class="hljs-name">a</span> <span class="hljs-attr">href</span>=<span class="hljs-string">"/tp6-eshop/code/qingadmin/goods/goodslist.html?custom_id=11&amp;real=12&amp;page=1"</span>&gt;</span>1<span class="hljs-tag">&lt;/<span class="hljs-name">a</span>&gt;</span></code></pre><h3>电商SKU是重点</h3><p>sku是各种表的组合。是电商网站的核心。</p>
                                                             <!-- 测试的文章内容 end -->
                 </section>
                 <footer class="content-footer clear">
@@ -786,27 +840,27 @@ $list = Db::name(<span class="hljs-string">'user'</span>)-&gt;where(<span class=
     </div>
     <ul class="list-b">
                 <li>
-            <a href="/blog/articles/321" class="imgbox">
-                <img src="/statics/blog/2022/1020/b585415b95b0a09b50a897e45b449245.jpg">
+            <a href="/blog/articles/48" class="imgbox">
+                <img src="/statics/blog/2021/0425/f393e0d0999de1d59de010b50682f2ff.jpg">
             </a>
-            <a href="/blog/articles/321" class="title" title="uniapp项目中禁止横屏让app不自动旋转且始终保持竖屏">
-                uniapp项目中禁止横屏让app不自动旋转且始终保持竖屏
-            </a>
-        </li>
-                <li>
-            <a href="/blog/articles/484" class="imgbox">
-                <img src="/statics/blog/2024/0326/90ea11d08a1726570ae38a9a226c9186.png">
-            </a>
-            <a href="/blog/articles/484" class="title" title="在phpstudy中配置composer">
-                在phpstudy中配置composer
+            <a href="/blog/articles/48" class="title" title="使用$root从子组件中访问其他组件">
+                使用$root从子组件中访问其他组件
             </a>
         </li>
                 <li>
-            <a href="/blog/articles/361" class="imgbox">
-                <img src="/statics/blog/2023/0216/668c9296be956f049b809bc035ccdf8c.jpg">
+            <a href="/blog/articles/81" class="imgbox">
+                <img src="/statics/blog/2021/0608/c73e3b8f3846b3d02d63e48f859fe548.jpg">
             </a>
-            <a href="/blog/articles/361" class="title" title="uniapp开发的APP下载图片到手机相册功能的实现">
-                uniapp开发的APP下载图片到手机相册功能的实现
+            <a href="/blog/articles/81" class="title" title="记录一些Linux常用操作">
+                记录一些Linux常用操作
+            </a>
+        </li>
+                <li>
+            <a href="/blog/articles/102" class="imgbox">
+                <img src="/statics/blog/2021/0623/bfc7d47f0760797375e85555d8d90956.jpg">
+            </a>
+            <a href="/blog/articles/102" class="title" title="vue.config文件常用配置详解">
+                vue.config文件常用配置详解
             </a>
         </li>
             </ul>
@@ -893,33 +947,33 @@ $list = Db::name(<span class="hljs-string">'user'</span>)-&gt;where(<span class=
                         </div>
                         <ul class="list-c">
                                                             <li>
-                                    <a href="/blog/articles/108">
+                                    <a href="/blog/articles/518">
                                         <i class="icon fa fa-caret-right"></i>
-                                        使用Eloquent-ORM修改数据
+                                        thinkphp-路由的分组和miss、资源路由
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="/blog/articles/85">
+                                    <a href="/blog/articles/525">
                                         <i class="icon fa fa-caret-right"></i>
-                                        Laravel中的路由基础
+                                        thinkphp-响应输出和重定向、验证器定义、验证规则和错误信息
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="/blog/articles/517">
+                                    <a href="/blog/articles/543">
                                         <i class="icon fa fa-caret-right"></i>
-                                        thinkphp-路由、路由的变量规则和闭包、地址和参数、域名和跨域请求
+                                        thinkphp笔记-上传功能、多语言
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="/blog/articles/89">
+                                    <a href="/blog/articles/109">
                                         <i class="icon fa fa-caret-right"></i>
-                                        控制器与视图的基础应用
+                                        使用Eloquent-ORM删除数据
                                     </a>
                                 </li>
                                                             <li>
-                                    <a href="/blog/articles/100">
+                                    <a href="/blog/articles/168">
                                         <i class="icon fa fa-caret-right"></i>
-                                        使用查询构造器查询数据
+                                        Composer快速入门之简介、安装与国内全量镜像配置
                                     </a>
                                 </li>
                                                     </ul>
